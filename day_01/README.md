@@ -36,5 +36,14 @@ awk -f part1.awk input.txt
 
 ## Part 2
 
-Not completed yet.
+### Approach
 
+Same approach as Part 1, but finding the three least frequent IDs instead of the most frequent ones.
+
+### Complexity
+
+Same as Part 1.
+
+### Running
+
+    awk -f part2.awk input.txt
