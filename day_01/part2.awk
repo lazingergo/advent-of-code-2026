@@ -4,14 +4,15 @@
 }
 
 END {
-    # Find the less three frequencies in a single pass without sorting.
-    # min3 <= min2 <= min1 
+    # Find the three lowest frequencies in a single pass without sorting.
+    # min3 <= min2 <= min1
     
-    min1 = 1000
+    # Initialize with NR + 1, since no frequency can exceed the total number of input lines.
+    min1 = NR + 1
     mid1 = 0
-    min2 = 1000
+    min2 = NR + 1
     mid2 = 0
-    min3 = 1000
+    min3 = NR + 1
     mid3 = 0
 
 
