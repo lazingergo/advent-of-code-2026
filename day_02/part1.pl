@@ -26,16 +26,19 @@ distance_helper(PosFrom, PosTo, Dist) :-
     PosFrom > PosTo,
     Dist is 6 - PosFrom + PosTo.
 
-solve([], _, CurrDist, CurrDist).
 
-solve([H|T], From, CurrDist, TotalDist) :-
+solve_p1([], _, CurrDist, CurrDist).
+
+solve_p1([H|T], From, CurrDist, TotalDist) :-
     distance(From, H, Dist),
     NewDist is CurrDist + Dist,
-    solve(T, H, NewDist, TotalDist).
+    solve_p1(T, H, NewDist, TotalDist).
 
-main(TotalDist) :-
+main_p1(TotalDist) :-
     read_file_to_string('input.txt', Content, []),
 
     string_chars(Content, Program),
 
-    solve(Program, r, 0, TotalDist).
+    solve_p1(Program, r, 0, TotalDist).
+
+
