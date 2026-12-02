@@ -36,6 +36,6 @@ solve([H|T], From, CurrDist, TotalDist) :-
 main(TotalDist) :-
     read_file_to_string('input.txt', Content, []),
 
-    string_chars(CleanContent, Program),
+    string_chars(Content, Program),
 
     solve(Program, r, 0, TotalDist).
