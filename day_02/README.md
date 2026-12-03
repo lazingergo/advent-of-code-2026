@@ -45,11 +45,11 @@ Rearrange the instructions by always selecting the color that produces the longe
 
 ### Approach
 
-Used a greedy algorithm based on color frequencies. At each step, the furthest unused color is selected, and all its occurrences are processed together.
+Used color frequencies and exploited the cyclic nature of the color sequence. Processing colors in reverse cyclic order (`r, v, b, g, y, o`), starting from red, guarantees the greedy selection without repeatedly searching for the maximum distance.
 
-The first occurrence requires a calculated distance, while each additional occurrence requires a full cycle of 6 steps.
+All occurrences of each color are processed together, skipping colors with zero occurrences. The first occurrence requires a calculated distance, while each additional occurrence requires a full cycle of 6 steps.
 
-This avoids explicitly rearranging the input and limits the greedy selection to at most six color groups.
+This eliminates repeated maximum searches and avoids explicitly rearranging the input.
 
 The distance calculation rules from Part 1 are reused.
 
