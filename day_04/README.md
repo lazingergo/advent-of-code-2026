@@ -33,8 +33,13 @@ Where `n` is the length of an individual barcode. The time complexity is an uppe
 
 ### Running
 
+Run from the `day_04` directory. This GHC installation requires `-dynamic`;
+with a complete default GHC installation, it can be omitted. Add `-O2` for
+optimization if needed. Part 1 requires `-main-is Part1` because its module
+is named `Part1` so Part 2 can import it.
+
 ```bash
-ghc -dynamic -O2 Part1.hs -main-is Part1 -o part1
+ghc -dynamic Part1.hs -main-is Part1 -o part1
 ./part1
 ```
 
@@ -62,6 +67,6 @@ Where `n` is the total length of the concatenated barcode. The time complexity i
 ### Running
 
 ```bash
-ghc -dynamic -O2 Part2.hs -o part2
+ghc -dynamic Part2.hs -o part2
 ./part2
 ```
