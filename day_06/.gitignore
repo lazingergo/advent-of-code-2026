@@ -1,0 +1,21 @@
+# rust build artifacts
+target/
+
+# cargo files
+Cargo.toml
+Cargo.lock
+
+# compiled binaries
+*.exe
+*.pdb
+*.rlib
+*.rmeta
+*.o
+
+# editor files
+.vscode/
+.idea/
+
+# os files
+.DS_Store
+Thumbs.db
