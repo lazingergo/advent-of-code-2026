@@ -60,6 +60,89 @@ fn bfs(graph: &Graph, start: usize) -> HashMap<usize, usize> {
     return distance;
 }
 
+// calculate the relative coordinates of a node
+fn relative_position(
+    node: usize,
+    distances_a: &HashMap<usize, usize>,
+    distances_b: &HashMap<usize, usize>,
+    side_length: usize,
+) -> (isize, isize) {
+    let da = distances_a[&node] as isize;
+    let db = distances_b[&node] as isize;
+    let l = side_length as isize;
+
+    let x = (da - db + l) / 2;
+    let y = da - x;
+
+    return (x, y);
+}
+
+// apply one of the eight possible orientations
+fn transform(position: (isize, isize), orientation: usize) -> (isize, isize) {
+    let (x, y) = position;
+
+    match orientation {
+        0 => (x, y),
+        1 => (-y, x),
+        2 => (-x, -y),
+        3 => (y, -x),
+        4 => (-x, y),
+        5 => (-y, -x),
+        6 => (x, -y),
+        7 => (y, x),
+        _ => unreachable!(),
+    }
+}
+
+fn solve_part2(
+    corners: &[usize],
+    all_distance: &[HashMap<usize, usize>],
+) -> (isize, isize) {
+    // select the first corner as the origin
+    let distances_a = &all_distance[0];
+
+    // find an adjacent corner
+    let mut corner_b_index = 1;
+
+    for i in 2..corners.len() {
+        if distances_a[&corners[i]] < distances_a[&corners[corner_b_index]] {
+            corner_b_index = i;
+        }
+    }
+
+    let distances_b = &all_distance[corner_b_index];
+    let side_length = distances_a[&corners[corner_b_index]];
+
+    // calculate relative coordinates
+    let p1 = relative_position(1, distances_a, distances_b, side_length);
+    let p2 = relative_position(2, distances_a, distances_b, side_length);
+    let p3 = relative_position(3, distances_a, distances_b, side_length);
+    let target = relative_position(2026, distances_a, distances_b, side_length);
+
+    // test all rotations and reflections
+    for orientation in 0..8 {
+        let (x1, y1) = transform(p1, orientation);
+        let (x2, y2) = transform(p2, orientation);
+        let (x3, y3) = transform(p3, orientation);
+
+        // calculate the translation using node 1
+        let tx = 47 - x1;
+        let ty = 30 - y1;
+
+        // verify the positions of nodes 2 and 3
+        if (x2 + tx, y2 + ty) == (29, 59)
+            && (x3 + tx, y3 + ty) == (56, 35)
+        {
+            // apply the same transformation to the target
+            let (x, y) = transform(target, orientation);
+
+            return (x + tx, y + ty);
+        }
+    }
+
+    panic!("no valid orientation found");
+}
+
 fn main() {
     let graph = read_graph("input.txt");
 
@@ -67,11 +150,12 @@ fn main() {
 
     let mut all_distance: Vec<HashMap<usize, usize>> = Vec::new();
 
-    for corner in corners {
-        all_distance.push(bfs(&graph, corner));
+    for corner in &corners {
+        all_distance.push(bfs(&graph, *corner));
     }
 
-    for (node, _) in graph {
+    // part 1
+    for (&node, _) in &graph {
         let dist_from_corner_1 = all_distance[0].get(&node).unwrap();
         let dist_from_corner_2 = all_distance[1].get(&node).unwrap();
         let dist_from_corner_3 = all_distance[2].get(&node).unwrap();
@@ -85,4 +169,10 @@ fn main() {
             break;
         }
     }
+
+
+    // part 2
+    let (x, y) = solve_part2(&corners, &all_distance);
+
+    println!("{},{}", x, y);
 }
