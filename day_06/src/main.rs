@@ -3,6 +3,7 @@ use std::fs;
 
 type Graph = HashMap<usize, HashSet<usize>>;
 
+// read the input and build an undirected graph
 fn read_graph(path: &str) -> Graph {
     let content = fs::read_to_string(path).expect("failed to read input file");
 
@@ -15,6 +16,8 @@ fn read_graph(path: &str) -> Graph {
 
         for neighbor_str in right.split(',') {
             let neighbor: usize = neighbor_str.parse().unwrap();
+
+            // insert the edge in both directions
             graph.entry(node).or_default().insert(neighbor);
             graph.entry(neighbor).or_default().insert(node);
         }
@@ -23,10 +26,12 @@ fn read_graph(path: &str) -> Graph {
     return graph;
 }
 
+// find the four corners of the square grid
 fn find_corners(graph: &Graph) -> Vec<usize> {
     let mut corners: Vec<usize> = Vec::new();
 
     for (node, neighbors) in graph {
+        // corner nodes have exactly two neighbors
         if neighbors.len() == 2 {
             corners.push(*node);
         }
@@ -35,6 +40,7 @@ fn find_corners(graph: &Graph) -> Vec<usize> {
     return corners;
 }
 
+// calculate shortest distances from the starting node
 fn bfs(graph: &Graph, start: usize) -> HashMap<usize, usize> {
     let mut queue: VecDeque<usize> = VecDeque::new();
     let mut distance: HashMap<usize, usize> = HashMap::new();
@@ -48,6 +54,7 @@ fn bfs(graph: &Graph, start: usize) -> HashMap<usize, usize> {
 
         let neighbors = graph.get(&node).unwrap();
 
+        // visit unvisited neighbors
         for neighbor in neighbors {
             if !distance.contains_key(neighbor) {
                 queue.push_back(*neighbor);
@@ -58,6 +65,28 @@ fn bfs(graph: &Graph, start: usize) -> HashMap<usize, usize> {
     }
 
     return distance;
+}
+
+// find the node equidistant from all four corners
+fn solve_part1(
+    graph: &Graph,
+    all_distance: &[HashMap<usize, usize>],
+) -> usize {
+    for (&node, _) in graph {
+        let dist_from_corner_1 = all_distance[0].get(&node).unwrap();
+        let dist_from_corner_2 = all_distance[1].get(&node).unwrap();
+        let dist_from_corner_3 = all_distance[2].get(&node).unwrap();
+        let dist_from_corner_4 = all_distance[3].get(&node).unwrap();
+
+        if dist_from_corner_1 == dist_from_corner_2
+            && dist_from_corner_2 == dist_from_corner_3
+            && dist_from_corner_3 == dist_from_corner_4
+        {
+            return node;
+        }
+    }
+
+    panic!("no center node found");
 }
 
 // calculate the relative coordinates of a node
@@ -71,6 +100,7 @@ fn relative_position(
     let db = distances_b[&node] as isize;
     let l = side_length as isize;
 
+    // derive coordinates from Manhattan distances
     let x = (da - db + l) / 2;
     let y = da - x;
 
@@ -82,18 +112,23 @@ fn transform(position: (isize, isize), orientation: usize) -> (isize, isize) {
     let (x, y) = position;
 
     match orientation {
+        // rotations
         0 => (x, y),
         1 => (-y, x),
         2 => (-x, -y),
         3 => (y, -x),
+
+        // reflections
         4 => (-x, y),
         5 => (-y, -x),
         6 => (x, -y),
         7 => (y, x),
+
         _ => unreachable!(),
     }
 }
 
+// determine the absolute coordinates of node 2026
 fn solve_part2(
     corners: &[usize],
     all_distance: &[HashMap<usize, usize>],
@@ -145,34 +180,20 @@ fn solve_part2(
 
 fn main() {
     let graph = read_graph("input.txt");
-
     let corners = find_corners(&graph);
 
     let mut all_distance: Vec<HashMap<usize, usize>> = Vec::new();
 
+    // calculate distances from all four corners
     for corner in &corners {
         all_distance.push(bfs(&graph, *corner));
     }
 
     // part 1
-    for (&node, _) in &graph {
-        let dist_from_corner_1 = all_distance[0].get(&node).unwrap();
-        let dist_from_corner_2 = all_distance[1].get(&node).unwrap();
-        let dist_from_corner_3 = all_distance[2].get(&node).unwrap();
-        let dist_from_corner_4 = all_distance[3].get(&node).unwrap();
-
-        if dist_from_corner_1 == dist_from_corner_2
-            && dist_from_corner_2 == dist_from_corner_3
-            && dist_from_corner_3 == dist_from_corner_4
-        {
-            println!("{}", node);
-            break;
-        }
-    }
-
+    let center = solve_part1(&graph, &all_distance);
+    println!("{}", center);
 
     // part 2
     let (x, y) = solve_part2(&corners, &all_distance);
-
     println!("{},{}", x, y);
 }
