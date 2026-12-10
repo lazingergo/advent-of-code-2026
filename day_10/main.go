@@ -1,10 +1,8 @@
-package day10
+package main
 
 import "fmt"
 
-func main() {
-	regions := readInput("input.txt")
-
+func solvePart1(regions [][][]rune) {
 	var result int64 = 1
 
 	for _, matrix := range regions {
@@ -26,5 +24,36 @@ func main() {
 		result *= int64(total)
 	}
 
-	fmt.Println(result)
+	fmt.Println("Part1:", result)
+}
+
+func solvePart2(regions [][][]rune) int64 {
+	var result int64 = 1
+
+	results := make(chan int, len(regions))
+
+	// start a separate goroutine for each region
+	for i, matrix := range regions {
+		go func(i int, matrix [][]rune) {
+			steps := solveRegion(matrix)
+
+			fmt.Printf("Region %d: %d\n", i, steps)
+
+			results <- steps
+		}(i, matrix)
+	}
+
+	// collect and multiply the results
+	for range regions {
+		result *= int64(<-results)
+	}
+
+	return result
+}
+
+func main() {
+	regions := readInput("input.txt")
+
+	solvePart1(regions)
+	solvePart2(regions)
 }

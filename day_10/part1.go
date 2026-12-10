@@ -1,4 +1,4 @@
-package day10
+package main
 
 func bfs(matrix [][]rune, start Point) map[Point]int {
 	queue := []Point{start}
