@@ -6,8 +6,6 @@
 
 **Go**
 
-Go was chosen for its efficient execution, simple data structures, and built-in concurrency support through goroutines and channels.
-
 ## Part 1
 
 ### Problem
