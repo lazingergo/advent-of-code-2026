@@ -25,7 +25,7 @@ Each day has its own directory containing the solution and a README describing t
 | 09 | Peaceful Parlor | Python | [day_09](./day_09) |
 | 10 | Icy Expanse | Go | [day_10](./day_10) |
 | 11 | Sprawling Warehouse | Bash + C | [day_11](./day_11) |
-
+| 12 | Unfathomable Workshop | Java | [day_12](./day_12) |
 
 ## Running the Solutions
 
