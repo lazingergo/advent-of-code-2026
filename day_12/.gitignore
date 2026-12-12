@@ -1,0 +1,20 @@
+# intellij idea
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# java build output
+out/
+build/
+target/
+*.class
+
+# java archives
+*.jar
+*.war
+*.ear
+
+# operating system files
+.DS_Store
+Thumbs.db
